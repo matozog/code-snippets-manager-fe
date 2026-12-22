@@ -16,7 +16,7 @@ Integration with BE and database partly is ready. Web service is running on rend
 
 The API address is set by `VITE_API_URL`: `.env.development` (used by `npm start`) points to the local backend,
 `.env.production` (used by `npm run build` / `npm run deploy`) to the service on Render.
-To use a different address locally, create an untracked `.env.local` file with `VITE_API_URL=...`.
+To use a different address locally, create an untracked `.env.development.local` file with `VITE_API_URL=...`.
 
 ## Sign in with Google
 
