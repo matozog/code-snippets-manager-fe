@@ -4,13 +4,25 @@
     <meta charset="utf-8" />
     <link rel="icon" href="/code-snippets-manager-fe/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#201e20" />
+    <meta name="theme-color" content="#0F1117" />
     <meta name="description" content="Snippets Manager – store, search and organize your code snippets." />
     <link rel="apple-touch-icon" href="/code-snippets-manager-fe/logo192.png" />
     <link rel="manifest" href="/code-snippets-manager-fe/manifest.json" />
+    <style>html{color:#e6e8ef;background:#0f1117}html[data-theme=light]{background:#f6f7fb}</style>
+    <script>
+      // paints the stored theme before the application loads, see src/store/reducers/theme/theme.utils.ts
+      try {
+        if (localStorage.getItem('snippets-manager.theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#F6F7FB';
+        }
+      } catch {
+        // storage unavailable, the default dark theme stays
+      }
+    </script>
     <title>Snippets Manager</title>
-    <script type="module" crossorigin src="/code-snippets-manager-fe/assets/index-DNHb0QVR.js"></script>
-    <link rel="stylesheet" crossorigin href="/code-snippets-manager-fe/assets/index-DD59xUqa.css">
+    <script type="module" crossorigin src="/code-snippets-manager-fe/assets/index-w6iLVlYy.js"></script>
+    <link rel="stylesheet" crossorigin href="/code-snippets-manager-fe/assets/index-DbApcMMU.css">
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
