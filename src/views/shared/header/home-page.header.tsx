@@ -17,8 +17,10 @@ import BurgerMenu from './modules/burger-menu/burger-menu';
 import SearchBox from 'src/components/search-box/search-box';
 import { changeFilters } from 'src/store/reducers/filters/filters.slice';
 import { signOut } from 'src/store/reducers/auth/auth.thunks';
+import { useThemeToggle } from 'src/hooks/useThemeToggle';
 
 export interface IMenuItemProps {
+  id: string;
   label: string;
   icon: JSX.Element;
   action?: () => void;
@@ -36,6 +38,7 @@ const HomePageHeader = () => {
   const isNewSnippetPage = useMemo(() => location.pathname.includes('new-snippet'), [location]);
 
   const dispatch = useAppDispatch();
+  const { label: themeToggleLabel, Icon: ThemeIcon, toggle: toggleTheme } = useThemeToggle();
 
   const handleChangeSearchboxValue = (event: ChangeEvent<HTMLInputElement>) =>
     dispatch(changeFilters({ keyword: event.target.value }));
@@ -56,17 +59,19 @@ const HomePageHeader = () => {
 
   const MenuItemsList: IMenuItemProps[] = [
     {
+      id: 'new-snippet',
       label: 'Add new snippet',
       icon: <NewSnippetIcon />,
       action: handleOnClickNewSnippetIcon,
     },
-    { label: 'Sign out', icon: <SignOutIcon />, action: handleOnClickSignOut },
+    { id: 'theme', label: themeToggleLabel, icon: <ThemeIcon />, action: toggleTheme },
+    { id: 'sign-out', label: 'Sign out', icon: <SignOutIcon />, action: handleOnClickSignOut },
   ];
 
   const actionsRenderer = () => {
     if (isMobileScreen) {
       return (
-        <MenuActionButton onClick={handleToggleBurgerMenu} role="button" aria-label="Menu">
+        <MenuActionButton onClick={handleToggleBurgerMenu} aria-label="Menu" aria-expanded={isBurgerMenuOpen}>
           <MenuButton />
         </MenuActionButton>
       );
@@ -74,7 +79,6 @@ const HomePageHeader = () => {
 
     return (
       <>
-        {/*<FormControlLabel control={<MUISwitch defaultChecked />} label="" />*/}
         {user && (
           <UserAvatar
             src={user.picture}
@@ -85,13 +89,7 @@ const HomePageHeader = () => {
           />
         )}
         {MenuItemsList.map((item) => (
-          <MenuActionButton
-            key={item.label}
-            onClick={item.action}
-            role="button"
-            aria-label={item.label}
-            title={item.label}
-          >
+          <MenuActionButton key={item.id} onClick={item.action} aria-label={item.label} title={item.label}>
             {item.icon}
           </MenuActionButton>
         ))}

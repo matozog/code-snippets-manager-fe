@@ -4,10 +4,30 @@
     <meta charset="utf-8" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#201e20" />
+    <meta name="theme-color" content="#0F1117" />
     <meta name="description" content="Snippets Manager – store, search and organize your code snippets." />
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
+    <style>
+      html {
+        background: #0f1117;
+        color: #e6e8ef;
+      }
+      html[data-theme='light'] {
+        background: #f6f7fb;
+      }
+    </style>
+    <script>
+      // paints the stored theme before the application loads, see src/store/reducers/theme/theme.utils.ts
+      try {
+        if (localStorage.getItem('snippets-manager.theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#F6F7FB';
+        }
+      } catch {
+        // storage unavailable, the default dark theme stays
+      }
+    </script>
     <title>Snippets Manager</title>
   </head>
   <body>

@@ -1,6 +1,6 @@
 import { Box, styled } from '@mui/material';
 
-export const SnippetDialogContent = styled(Box)(() => ({
+export const SnippetDialogContent = styled(Box)(({ theme }) => ({
   // position: 'absolute',
   // top: '50%',
   // left: '50%',
@@ -13,7 +13,6 @@ export const SnippetDialogContent = styled(Box)(() => ({
   // [theme.breakpoints.up('sm')]: {
   //   width: '70%',
   // },
-  // backgroundColor: theme.palette.common.white,
-  border: '2px solid #000',
+  border: `2px solid ${theme.palette.divider}`,
   // p: 4,
 }));

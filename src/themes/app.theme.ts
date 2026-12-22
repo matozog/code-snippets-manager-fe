@@ -1,23 +1,24 @@
-import { createTheme } from '@mui/material/styles';
+import { PaletteOptions, Theme, createTheme } from '@mui/material/styles';
 
-export const appTheme = createTheme({
-  palette: {
-    primary: {
-      light: '#757ce8',
-      main: '#201e20',
-      dark: '#002884',
-      contrastText: '#fff',
+import { TThemeMode } from 'src/store/reducers/theme/theme.utils';
+import { darkPalette } from './dark.theme';
+import { lightPalette } from './light.theme';
+
+const createAppTheme = (palette: PaletteOptions) =>
+  createTheme({
+    palette,
+    spacing: 8,
+    components: {
+      MuiPaper: {
+        styleOverrides: {
+          // surfaces keep the exact palette color instead of the overlay MUI adds in dark mode
+          root: { backgroundImage: 'none' },
+        },
+      },
     },
-    secondary: {
-      light: '#ff7961',
-      main: '#f44336',
-      dark: '#ba000d',
-      contrastText: '#000',
-    },
-    text: {
-      primary: '#000',
-      secondary: '#fff',
-    },
-  },
-  spacing: 8,
-});
+  });
+
+export const appThemes: Record<TThemeMode, Theme> = {
+  dark: createAppTheme(darkPalette),
+  light: createAppTheme(lightPalette),
+};

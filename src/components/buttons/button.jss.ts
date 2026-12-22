@@ -2,10 +2,9 @@ import { Box, Button, styled } from '@mui/material';
 
 export const MuiButtonComp = styled(Button)(({ theme, variant }) => ({
   textTransform: 'none',
-  color: variant === 'contained' ? theme.palette.text.secondary : theme.palette.text.primary,
-  ':hover': {
-    backgroundColor: variant === 'contained' ? theme.palette.text.primary : theme.palette.common.white,
-  },
+  ...(variant !== 'contained' && {
+    color: theme.palette.text.primary,
+  }),
 }));
 
 export const ButtonContent = styled(Box)(({ theme }) => ({
