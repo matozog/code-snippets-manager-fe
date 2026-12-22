@@ -17,7 +17,7 @@ const SnippetContent = <K extends FormikValues>({ formikProps }: ISnippetContent
 
   return (
     <SnippetContentContainer>
-      <MuiPaper elevation={2}>
+      <MuiPaper>
         <CodeEditor
           id="content"
           code={content}

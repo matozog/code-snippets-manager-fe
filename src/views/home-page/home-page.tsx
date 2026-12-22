@@ -14,7 +14,8 @@ import SnippetsFilters from './modules/snippets-filters/snippets-filters';
 import SnippetsList from './modules/snippets-list/snippets-list';
 import { scrollToTop } from 'src/utils/utils';
 import { showNotification } from 'src/store/reducers/common/common.slice';
-import { useAppDispatch } from 'src/store/config/store';
+import { toggleTagFilter } from 'src/store/reducers/filters/filters.slice';
+import { useAppDispatch, useAppSelector } from 'src/store/config/store';
 
 const HomePage = () => {
   const [removeSnippetModalStatus, setRemoveSnippetModalStatus] = useState<{
@@ -25,6 +26,7 @@ const HomePage = () => {
   const [isScrollMoved, setIsScrollMoved] = useState<boolean>(false);
   const scrollContainerRef = useRef<HTMLElement>(null);
 
+  const selectedTags = useAppSelector((state) => state.snippetsFilters.tags);
   const dispatch = useAppDispatch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -40,6 +42,12 @@ const HomePage = () => {
   const handleOnClickSnippet = (codeSnippet: ICodeSnippet | null) => setSelectedSnippet(codeSnippet);
 
   const handleCloseSnippetModal = () => setSelectedSnippet(null);
+
+  const handleOnClickTag = (tagName: string) => {
+    dispatch(toggleTagFilter(tagName));
+    // shows the filtered list when the tag was clicked in the preview
+    handleCloseSnippetModal();
+  };
 
   const handleCloseQuestionModal = () => setRemoveSnippetModalStatus({ isOpen: false, idSnippetToRemove: null });
 
@@ -78,6 +86,7 @@ const HomePage = () => {
           onClickSnippet={handleOnClickSnippet}
           onClickCopySnippet={handleOnClickCopySnippet}
           onClickRemoveSnippet={handleOnClickRemoveSnippet}
+          onClickTag={handleOnClickTag}
         />
       </HomePageContainer>
       {isMobile && isScrollMoved && (
@@ -86,7 +95,7 @@ const HomePage = () => {
           withFadeInAnimation
           onClick={handleClickScrollAnchorButton}
         >
-          <KeyboardArrowUpIcon style={{ color: 'white' }} />
+          <KeyboardArrowUpIcon />
         </FloatingButton>
       )}
       <ModalDialog
@@ -97,6 +106,8 @@ const HomePage = () => {
               editorStyles={{ overflow: 'auto' }}
               onClickCopySnippet={handleOnClickCopySnippet}
               onClickRemoveSnippet={handleOnClickRemoveSnippet}
+              selectedTags={selectedTags}
+              onClickTag={handleOnClickTag}
             />
           </SnippetModal>
         }

@@ -61,7 +61,7 @@ test('adds trimmed unique tags with Enter, removes tags and saves the result', a
   const newTagInput = screen.getByRole('textbox', { name: 'New tag' });
 
   await userEvent.type(newTagInput, '  react  {enter}');
-  expect(screen.getByRole('button', { name: '# react' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '#react' })).toBeInTheDocument();
   expect(newTagInput).toHaveValue('');
   expect(onClickSave).not.toHaveBeenCalled();
 
@@ -70,8 +70,8 @@ test('adds trimmed unique tags with Enter, removes tags and saves the result', a
   expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled();
   await userEvent.clear(newTagInput);
 
-  await userEvent.click(within(screen.getByRole('button', { name: '# js' })).getByTestId('CancelIcon'));
-  expect(screen.queryByRole('button', { name: '# js' })).not.toBeInTheDocument();
+  await userEvent.click(within(screen.getByRole('button', { name: '#js' })).getByTestId('CancelIcon'));
+  expect(screen.queryByRole('button', { name: '#js' })).not.toBeInTheDocument();
 
   await userEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(onClickSave).toHaveBeenCalledWith(expect.objectContaining({ tags: [{ name: 'react' }] })));

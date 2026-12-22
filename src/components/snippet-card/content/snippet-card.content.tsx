@@ -1,35 +1,36 @@
 import { Box, useMediaQuery, useTheme } from '@mui/material';
 import { CSSProperties, FC, useRef } from 'react';
 import {
-  CopySnippetButton,
-  EditIconButton,
-  RemoveSnippetButton,
   SnippetActionContainer,
   SnippetCardContainer,
   SnippetCode,
   SnippetContentOverflow,
   SnippetDescription,
-  SnippetDetail,
-  SnippetDetailLabel,
-  SnippetDetailValue,
   SnippetDetails,
   SnippetImageContainer,
   SnippetInfoContainer,
   SnippetProperties,
+  SnippetSummary,
   SnippetTitle,
   SnippetTitleContainer,
-  TagsChipContainer,
-  TagsContainer,
 } from './snippet-card.content.jss';
 
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CustomCodeEditor from 'src/components/code-editor/code-editor';
 import CustomDivider from 'src/components/custom-divider/custom-divider';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
 import { ICodeSnippet } from 'src/types/models';
 import MuiChip from 'src/components/chip/chip';
+import MuiIconButton from 'src/components/buttons/icon-button/icon-button';
 import OptionsButton from 'src/components/buttons/options-button/options-button';
 import ReadMoreButton from 'src/components/buttons/read-more/read-more';
+import TagList from 'src/components/tag-list/tag-list';
 import { useIsOverflow } from 'src/hooks/useOverflow';
 import { useNavigate } from 'react-router';
+
+const MAX_VISIBLE_TAGS = 4;
+const MAX_VISIBLE_TAGS_MOBILE = 2;
 
 interface ISnippetCardContentProps {
   codeSnippet: ICodeSnippet | null;
@@ -38,6 +39,8 @@ interface ISnippetCardContentProps {
   editorStyles?: CSSProperties;
   onClickCopySnippet?: (content: string) => void;
   onClickRemoveSnippet?: (snippetId?: number) => void;
+  selectedTags?: string[];
+  onClickTag?: (tagName: string) => void;
 }
 
 const SnippetCardContent: FC<ISnippetCardContentProps> = ({
@@ -47,16 +50,16 @@ const SnippetCardContent: FC<ISnippetCardContentProps> = ({
   editorStyles,
   onClickCopySnippet,
   onClickRemoveSnippet,
+  selectedTags,
+  onClickTag,
 }) => {
   const contentRef = useRef<HTMLTextAreaElement>(null);
-  const tagsRef = useRef<HTMLDivElement>(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const isLowResolution = useMediaQuery(theme.breakpoints.down(400));
   const navigate = useNavigate();
 
   const { isOverflow: isOverflowContent } = useIsOverflow(contentRef);
-  const { isHorizontalOverflow: isOverflowTags } = useIsOverflow(tagsRef);
 
   const handleOnClickReadMoreButton = () => {
     onClickReadMoreButton?.(codeSnippet);
@@ -64,11 +67,13 @@ const SnippetCardContent: FC<ISnippetCardContentProps> = ({
 
   if (!codeSnippet) return null;
 
-  const { programmingLanguage, type, name, content, tags, img, idSnippet } = codeSnippet || {};
+  const { programmingLanguage, type, name, description, content, tags, img, idSnippet } = codeSnippet || {};
+
+  const maxVisibleTags = isMobile ? MAX_VISIBLE_TAGS_MOBILE : MAX_VISIBLE_TAGS;
 
   return (
-    <SnippetCardContainer>
-      <SnippetInfoContainer withTags={tags.length > 0}>
+    <SnippetCardContainer isPreview={!withReadmore}>
+      <SnippetInfoContainer isPreview={!withReadmore}>
         <SnippetProperties>
           {codeSnippet?.img && !isLowResolution && (
             <SnippetImageContainer>
@@ -99,26 +104,36 @@ const SnippetCardContent: FC<ISnippetCardContentProps> = ({
                 />
               ) : (
                 <SnippetActionContainer>
-                  <CopySnippetButton onClick={() => onClickCopySnippet?.(content || '')} />
-                  <EditIconButton onClick={() => navigate(`edit-snippet/${idSnippet}`)} />
-                  <RemoveSnippetButton onClick={() => onClickRemoveSnippet?.(idSnippet)} />
+                  <MuiIconButton
+                    label="Copy"
+                    size="small"
+                    icon={<ContentCopyIcon />}
+                    onClick={() => onClickCopySnippet?.(content || '')}
+                  />
+                  <MuiIconButton
+                    label="Edit"
+                    size="small"
+                    icon={<EditIcon />}
+                    onClick={() => navigate(`edit-snippet/${idSnippet}`)}
+                  />
+                  <MuiIconButton
+                    label="Delete"
+                    size="small"
+                    icon={<DeleteIcon />}
+                    onClick={() => onClickRemoveSnippet?.(idSnippet)}
+                  />
                 </SnippetActionContainer>
               )}
             </SnippetTitleContainer>
             <CustomDivider />
             <SnippetDetails>
-              <SnippetDetail>
-                <SnippetDetailLabel>Language:</SnippetDetailLabel>
-                <SnippetDetailValue>{programmingLanguage}</SnippetDetailValue>
-              </SnippetDetail>
-              <SnippetDetail>
-                <SnippetDetailLabel>Type:</SnippetDetailLabel>
-                <SnippetDetailValue>{type}</SnippetDetailValue>
-              </SnippetDetail>
+              {programmingLanguage && <MuiChip name={programmingLanguage} variant="outlined" size="small" />}
+              {type && <MuiChip name={type} variant="outlined" size="small" />}
             </SnippetDetails>
+            {description && <SnippetSummary isShortened={withReadmore}>{description}</SnippetSummary>}
           </SnippetDescription>
         </SnippetProperties>
-        <SnippetCode>
+        <SnippetCode isPreview={!withReadmore}>
           {isOverflowContent && withReadmore && (
             <SnippetContentOverflow>
               <ReadMoreButton onClick={handleOnClickReadMoreButton} />
@@ -136,13 +151,13 @@ const SnippetCardContent: FC<ISnippetCardContentProps> = ({
       {tags.length > 0 && (
         <>
           <CustomDivider />
-          <TagsContainer ref={tagsRef}>
-            <TagsChipContainer isOverflow={isOverflowTags}>
-              {tags.map((tag) => (
-                <MuiChip key={tag.name} name={`# ${tag.name}`} />
-              ))}
-            </TagsChipContainer>
-          </TagsContainer>
+          <TagList
+            tags={tags}
+            selectedTags={selectedTags}
+            maxVisible={withReadmore ? maxVisibleTags : undefined}
+            onClickTag={onClickTag}
+            onClickMore={handleOnClickReadMoreButton}
+          />
         </>
       )}
     </SnippetCardContainer>

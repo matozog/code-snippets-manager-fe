@@ -1,34 +1,31 @@
 import { Box, Typography } from '@mui/material';
 
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import EditIcon from '@mui/icons-material/Edit';
-import { Delete } from '@mui/icons-material';
 import { styled } from '@mui/material/styles';
 
-export const SnippetCardContainer = styled(Box)(({ theme }) => ({
+export const SnippetCardContainer = styled(Box, {
+  shouldForwardProp: (prop) => prop !== 'isPreview',
+})<{ isPreview?: boolean }>(({ theme, isPreview }) => ({
+  boxSizing: 'border-box',
   padding: theme.spacing(2),
   display: 'flex',
   flexDirection: 'column',
   gap: theme.spacing(1.5),
-  height: `calc(100% - ${theme.spacing(3)})`,
+  height: '100%',
+  // many tags or a low screen make the whole preview scroll instead of squeezing the code out
+  overflowY: isPreview ? 'auto' : 'hidden',
 }));
 
 export const SnippetInfoContainer = styled(Box, {
-  shouldForwardProp: (prop) => prop !== 'withTags',
-})<{ withTags: boolean }>(({ theme, withTags }) => ({
+  shouldForwardProp: (prop) => prop !== 'isPreview',
+})<{ isPreview?: boolean }>(({ theme, isPreview }) => ({
   width: '100%',
-  height: withTags ? '80%' : `calc(100% - ${theme.spacing(2)})`,
+  flex: isPreview ? '1 0 auto' : 1,
+  minHeight: 0,
   display: 'flex',
   flexDirection: 'column',
   [theme.breakpoints.up('sm')]: {
     gap: theme.spacing(1),
   },
-}));
-
-export const TagsContainer = styled(Box)(() => ({
-  display: 'flex',
-  width: '100%',
-  maxHeight: 'calc(20% - 24px)',
 }));
 
 export const SnippetImageContainer = styled(Box)(() => ({
@@ -53,30 +50,11 @@ export const SnippetTitleContainer = styled(Box)(() => ({
   justifyContent: 'space-between',
 }));
 
-export const EditIconButton = styled(EditIcon)(() => ({
-  height: '100%',
-  '&:hover': {
-    cursor: 'pointer',
-  },
-}));
-
 export const SnippetActionContainer = styled(Box)(({ theme }) => ({
   display: 'flex',
-  gap: theme.spacing(1),
-}));
-
-export const CopySnippetButton = styled(ContentCopyIcon)(() => ({
-  height: '100%',
-  '&:hover': {
-    cursor: 'pointer',
-  },
-}));
-
-export const RemoveSnippetButton = styled(Delete)(() => ({
-  height: '100%',
-  '&:hover': {
-    cursor: 'pointer',
-  },
+  flexShrink: 0,
+  // aligns the icons with the edge of the content despite the padding of the buttons
+  marginRight: theme.spacing(-0.5),
 }));
 
 export const SnippetTitle = styled(Typography)(({ theme }) => ({
@@ -95,51 +73,46 @@ export const SnippetContent = styled(Typography)(({ theme }) => ({
   textAlign: 'justify',
 }));
 
-export const SnippetContentOverflow = styled(Box)(() => ({
+export const SnippetContentOverflow = styled(Box)(({ theme }) => ({
   width: '100%',
   height: '100%',
   position: 'absolute',
   display: 'flex',
   alignItems: 'flex-end',
   justifyContent: 'center',
-  background: 'linear-gradient(transparent 20%,#FFF 75%)',
+  background: `linear-gradient(transparent 20%, ${theme.palette.background.default} 75%)`,
   zIndex: 1200,
 }));
 
-export const SnippetCode = styled(Box)(() => ({
-  height: 'calc(100% - 100px)',
+export const SnippetCode = styled(Box, {
+  shouldForwardProp: (prop) => prop !== 'isPreview',
+})<{ isPreview?: boolean }>(({ isPreview }) => ({
+  flex: isPreview ? '1 0 200px' : 1,
+  minHeight: 0,
   width: '100%',
   display: 'flex',
   overflow: 'hidden',
   position: 'relative',
 }));
 
-export const TagsChipContainer = styled(Box, {
-  shouldForwardProp: (prop) => prop !== 'isOverflow',
-})<{ isOverflow?: boolean }>(({ theme, isOverflow }) => ({
-  display: 'flex',
-  gap: theme.spacing(1),
-  width: isOverflow ? '80%' : '100%',
-  overflowX: 'auto',
-  flexWrap: 'wrap',
-}));
+export const SnippetProperties = styled(Box)(() => ({ display: 'flex', flexShrink: 0 }));
 
-export const SnippetProperties = styled(Box)(() => ({ display: 'flex', height: '100px' }));
+export const SnippetSummary = styled(Typography, {
+  shouldForwardProp: (prop) => prop !== 'isShortened',
+})<{ isShortened?: boolean }>(({ theme, isShortened }) => ({
+  ...theme.typography.body2,
+  color: theme.palette.text.secondary,
+  marginBottom: theme.spacing(1),
+  ...(isShortened
+    ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
+    : // a long description scrolls, so it does not push the code out of the preview
+      { maxHeight: '120px', overflowY: 'auto', overflowWrap: 'anywhere', whiteSpace: 'pre-line' }),
+}));
 
 export const SnippetDetails = styled(Box)(({ theme }) => ({
   display: 'flex',
   margin: `${theme.spacing(1)} 0`,
-  gap: theme.spacing(2),
+  gap: theme.spacing(1),
   flexWrap: 'wrap',
   overflowY: 'auto',
 }));
-
-export const SnippetDetail = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  gap: theme.spacing(0.5),
-}));
-
-export const SnippetDetailLabel = styled(Box)(() => ({ fontSize: '18px', fontWeight: 500 }));
-
-export const SnippetDetailValue = styled(Box)(() => ({}));

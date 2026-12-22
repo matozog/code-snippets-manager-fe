@@ -1,17 +1,21 @@
 import { AxiosError, AxiosHeaders, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
 import { createAppStore } from 'src/store/config/store';
-import { createAuthState } from 'src/store/reducers/auth/auth.slice';
+import { createAuthState, signedIn, signedOut } from 'src/store/reducers/auth/auth.slice';
+import { defaultCodeSnippet } from 'src/types/models';
 import { fakeIdToken } from 'src/test-utils';
 import { requestAxios } from './http.service';
+import { fetchSnippets } from 'src/store/reducers/snippets/snippets.thunks';
 import { setupHttpInterceptors } from './http.interceptors';
 
-const respondWith = (status: number) => (config: InternalAxiosRequestConfig) => {
-  const response = { data: {}, status, statusText: '', headers: {}, config } as AxiosResponse;
-  return status < 400
-    ? Promise.resolve(response)
-    : Promise.reject(new AxiosError('Request failed', 'ERR_BAD_REQUEST', config, undefined, response));
-};
+const respondWith =
+  (status: number, data: unknown = {}) =>
+  (config: InternalAxiosRequestConfig) => {
+    const response = { data, status, statusText: '', headers: {}, config } as AxiosResponse;
+    return status < 400
+      ? Promise.resolve(response)
+      : Promise.reject(new AxiosError('Request failed', 'ERR_BAD_REQUEST', config, undefined, response));
+  };
 
 describe('http interceptors', () => {
   let removeInterceptors: () => void;
@@ -66,5 +70,35 @@ describe('http interceptors', () => {
     await expect(requestAxios.get('/api/code-snippets')).rejects.toBeInstanceOf(AxiosError);
 
     expect(store.getState().auth.idToken).not.toBeNull();
+  });
+
+  test.each([
+    ['snippets', 200],
+    ['rejected token', 401],
+    ['error', 500],
+  ])('drops the late %s of the previous user', async (_response, status) => {
+    const store = createAppStore({ auth: createAuthState(fakeIdToken()) });
+    removeInterceptors = setupHttpInterceptors(store);
+    let respond = () => {};
+    const adapter = vi.fn(
+      (config: InternalAxiosRequestConfig) =>
+        new Promise<AxiosResponse>((resolve) => {
+          respond = () => resolve(respondWith(status, [{ ...defaultCodeSnippet, name: 'secret' }])(config));
+        }),
+    );
+    requestAxios.defaults.adapter = adapter;
+
+    const request = store.dispatch(fetchSnippets());
+    await vi.waitFor(() => expect(adapter).toHaveBeenCalled());
+    store.dispatch(signedOut());
+    const nextIdToken = fakeIdToken({ sub: 'google-sub-bob', name: 'Bob' });
+    store.dispatch(signedIn(nextIdToken));
+    respond();
+    await request;
+
+    const { auth, common, snippetsData } = store.getState();
+    expect(snippetsData).toMatchObject({ snippets: [], isLoaded: false });
+    expect(auth.idToken).toBe(nextIdToken);
+    expect(common.notifyProps.isOpen).toBe(false);
   });
 });

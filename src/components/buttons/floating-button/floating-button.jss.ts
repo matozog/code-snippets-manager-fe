@@ -17,15 +17,15 @@ export const StyledFab = styled(Fab, {
     width: '40px',
     minHeight: '40px',
     height: '40px',
-    background: theme.palette.text.primary,
+    background: theme.palette.primary.main,
     opacity: '0.9',
-    color: 'black',
+    color: theme.palette.primary.contrastText,
     float: 'right',
     visibility: isVisible ? 'visible' : 'hidden',
     zIndex: 1300,
     animation: animationRule,
     '&:hover': {
-      background: theme.palette.text.primary,
+      background: theme.palette.primary.main,
     },
     '@keyframes fadeIn': {
       '0%': { opacity: 0 },

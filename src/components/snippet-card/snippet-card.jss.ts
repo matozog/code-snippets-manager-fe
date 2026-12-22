@@ -6,4 +6,10 @@ export const SnippetCardWrapper = styled(Box)(({ theme }) => ({
   [theme.breakpoints.down('sm')]: {
     height: '350px',
   },
+  '& > .MuiPaper-root': {
+    transition: theme.transitions.create('border-color'),
+    '&:hover, &:focus-within': {
+      borderColor: theme.palette.primary.main,
+    },
+  },
 }));

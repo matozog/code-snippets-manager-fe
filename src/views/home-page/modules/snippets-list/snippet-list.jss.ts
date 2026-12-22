@@ -5,6 +5,8 @@ export const SnippetsListContainer = styled(Box)(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   gap: theme.spacing(3),
+  // focused only from code, after the element that had the focus disappears
+  outline: 'none',
   width: `calc(100% - ${theme.spacing(4)})`,
   padding: `0 ${theme.spacing(2)} 0 ${theme.spacing(2)}`,
   margin: `${theme.spacing(2)} 0 ${theme.spacing(2)} 0`,

@@ -14,7 +14,7 @@ const Dropdown: FC<IDropdownProps> = ({ handleOnChange, value, label, dropdownOp
   const labelId = useId();
 
   return (
-    <DropdownFormContainer>
+    <DropdownFormContainer size="small">
       <StyledInputLabel id={labelId}>{label}</StyledInputLabel>
       <Select labelId={labelId} value={value} label={label} onChange={handleOnChange}>
         <MenuItem value="">

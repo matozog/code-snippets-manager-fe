@@ -1,6 +1,7 @@
 import { CSSProperties, ChangeEvent, FC, Ref } from 'react';
 
 import CodeEditor from '@uiw/react-textarea-code-editor';
+import { useTheme } from '@mui/material';
 
 interface ICodeEditorProps {
   code: string;
@@ -21,9 +22,12 @@ const CustomCodeEditor: FC<ICodeEditorProps> = ({
   styles,
   ref,
 }) => {
+  const { palette } = useTheme();
+
   return (
     <CodeEditor
       ref={ref}
+      data-color-mode={palette.mode}
       readOnly={!editable}
       id={id}
       value={code}
@@ -37,7 +41,7 @@ const CustomCodeEditor: FC<ICodeEditorProps> = ({
         fontSize: 15,
         height: '100%',
         width: '100%',
-        backgroundColor: '#f5f5f5',
+        backgroundColor: palette.background.default,
         fontFamily: 'ui-monospace,SFMono-Regular,SF Mono,Consolas,Liberation Mono,Menlo,monospace',
         ...styles,
       }}

@@ -5,6 +5,8 @@ import { signedOut } from '../auth/auth.slice';
 
 export interface ISnippetsState {
   isLoading: boolean;
+  // tells an empty collection from one that has not been loaded yet
+  isLoaded: boolean;
   snippets: ICodeSnippet[];
   // snippet opened in the edit page
   snippet: ICodeSnippet;
@@ -13,6 +15,7 @@ export interface ISnippetsState {
 
 const initialState: ISnippetsState = {
   isLoading: false,
+  isLoaded: false,
   snippets: [],
   snippet: defaultCodeSnippet,
   error: null,
@@ -32,6 +35,7 @@ export const snippetsSlice = createSlice({
     builder
       .addCase(fetchSnippets.fulfilled, (state, action) => {
         state.snippets = action.payload;
+        state.isLoaded = true;
       })
       .addCase(fetchSnippet.fulfilled, (state, action) => {
         state.snippet = action.payload;

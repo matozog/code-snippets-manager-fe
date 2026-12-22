@@ -8,23 +8,19 @@ export const StyledSearchBox = styled(TextField)(({ theme }) => ({
     width: 'auto',
   },
   '& .MuiOutlinedInput-root': {
-    color: theme.palette.text.secondary,
+    color: theme.palette.text.primary,
     '&.Mui-focused fieldset': {
-      borderColor: theme.palette.text.secondary,
+      borderColor: theme.palette.primary.main,
       borderWidth: '1.5px',
     },
   },
   '& .MuiOutlinedInput-notchedOutline': {
-    borderColor: theme.palette.text.secondary,
-    borderWidth: '0.5px',
+    borderColor: theme.palette.divider,
   },
   '& .MuiInputBase-input': {
     padding: `${theme.spacing(1)} ${theme.spacing(1.5)}`,
     [theme.breakpoints.down('md')]: {
       padding: `${theme.spacing(0.5)} ${theme.spacing(1)}`,
-    },
-    '&:hover': {
-      cursor: 'pointer',
     },
   },
 }));

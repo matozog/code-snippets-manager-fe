@@ -1,7 +1,6 @@
 import { ChangeEvent, KeyboardEvent, useState } from 'react';
 import { FormControlLabel, FormHelperText, Switch, useTheme } from '@mui/material';
 import {
-  NewSnippetTagsContainer,
   NewTagControls,
   SnippetAttributesContainer,
   SnippetAttributesWrapper,
@@ -9,11 +8,11 @@ import {
 } from './snippet-attributes.jss';
 
 import CustomDivider from 'src/components/custom-divider/custom-divider';
-import { ICodeSnippet, ITag } from 'src/types/models';
+import { ICodeSnippet } from 'src/types/models';
 import Input from 'src/components/input/input';
 import MuiButton from 'src/components/buttons/button';
-import MuiChip from 'src/components/chip/chip';
 import MuiPaper from 'src/components/paper/mui-paper';
+import TagList from 'src/components/tag-list/tag-list';
 import TextArea from 'src/components/text-area/text-area';
 import { FormikErrors, FormikTouched, FormikValues, useFormik } from 'formik';
 import MuiAutocomplete from 'src/components/autocomplete/autocomplete';
@@ -71,7 +70,7 @@ const SnippetAttributes = <K extends FormikValues>({ formikProps }: ISnippetAttr
 
   return (
     <SnippetAttributesWrapper>
-      <MuiPaper elevation={2} style={{ padding: theme.spacing(2) }}>
+      <MuiPaper style={{ padding: theme.spacing(2) }}>
         <SnippetAttributesContainer>
           <Input
             label="Name"
@@ -129,11 +128,7 @@ const SnippetAttributes = <K extends FormikValues>({ formikProps }: ISnippetAttr
               disabled={!newTagName || isDuplicatedTag}
             />
           </NewTagControls>
-          <NewSnippetTagsContainer>
-            {tags?.map((tag: ITag) => (
-              <MuiChip key={tag.name} name={`# ${tag.name}`} onDelete={() => handleRemoveTag(tag.name)} />
-            ))}
-          </NewSnippetTagsContainer>
+          <TagList tags={tags ?? []} onDeleteTag={handleRemoveTag} />
           {tagsError && <FormHelperText error>{tagsError}</FormHelperText>}
         </SnippetTags>
       </MuiPaper>

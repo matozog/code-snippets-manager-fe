@@ -2,7 +2,7 @@ import { Box, styled } from '@mui/material';
 
 export const NewSnippetPageWrapper = styled(Box)(({ theme }) => ({
   width: '100%',
-  height: 'calc(100% - 86px)', // header height
+  height: 'calc(100% - 70px)', // header height
   [theme.breakpoints.down('md')]: {
     overflowY: 'auto',
     overflowX: 'hidden',
@@ -10,7 +10,8 @@ export const NewSnippetPageWrapper = styled(Box)(({ theme }) => ({
 }));
 
 export const NewSnippetPageContainer = styled(Box)(({ theme }) => ({
-  height: `calc(100% - ${theme.spacing(5)})`,
+  // the rest of the page below the actions: 40px and their top margin
+  height: `calc(100% - ${theme.spacing(7)})`,
   display: 'flex',
   flexDirection: 'column',
   [theme.breakpoints.up('md')]: {
