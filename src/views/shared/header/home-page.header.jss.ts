@@ -1,58 +1,51 @@
-import { Avatar, Box, ButtonBase } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import NoteAddIcon from '@mui/icons-material/NoteAdd';
-import LogoutIcon from '@mui/icons-material/Logout';
+import { Box } from '@mui/material';
+import { Link } from 'react-router';
 import { styled } from '@mui/material/styles';
 
-export const HeaderContainer = styled(Box)(({ theme }) => ({
+export const HeaderContainer = styled('header')(({ theme }) => ({
   boxSizing: 'border-box',
   backgroundColor: theme.palette.background.paper,
   borderBottom: `1px solid ${theme.palette.divider}`,
-  justifyContent: 'space-between',
-  display: 'flex',
   color: theme.palette.text.primary,
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(3),
   height: '70px',
   width: '100%',
+  padding: `0 ${theme.spacing(2)}`,
+  [theme.breakpoints.down('sm')]: {
+    gap: theme.spacing(1),
+  },
 }));
 
-export const StyledLogo = styled(Box)(({ theme }) => ({
-  marginRight: `${theme.spacing(1)}`,
+export const StyledLogo = styled(Link)(({ theme }) => ({
+  color: 'inherit',
+  textDecoration: 'none',
+  whiteSpace: 'nowrap',
   fontSize: '20px',
-  padding: `${theme.spacing(2)} ${theme.spacing(2.5)}`,
-  '&:hover': {
-    cursor: 'pointer',
+  fontWeight: 600,
+  padding: theme.spacing(1),
+  borderRadius: theme.spacing(1),
+  '&:focus-visible': {
+    outline: `2px solid ${theme.palette.primary.main}`,
+  },
+}));
+
+export const SearchContainer = styled(Box)(() => ({
+  flex: 1,
+  minWidth: 0,
+  maxWidth: '480px',
+  margin: '0 auto',
+  '& .MuiTextField-root': {
+    width: '100%',
   },
 }));
 
 export const ActionContainer = styled(Box)(({ theme }) => ({
   display: 'flex',
-  height: '100%',
-  marginLeft: theme.spacing(1),
-}));
-
-export const SignOutIcon = styled(LogoutIcon)(() => ({
-  cursor: 'pointer',
-}));
-
-export const UserAvatar = styled(Avatar)(({ theme }) => ({
-  width: 32,
-  height: 32,
-  alignSelf: 'center',
-  marginRight: theme.spacing(1),
-}));
-
-export const NewSnippetIcon = styled(NoteAddIcon)(() => ({
-  cursor: 'pointer',
-}));
-
-export const MenuActionButton = styled(ButtonBase)(({ theme }) => ({
-  width: '50px',
-  height: '100%',
-  '&:hover, &:focus-visible': {
-    backgroundColor: theme.palette.action.hover,
-  },
-}));
-
-export const MenuButton = styled(MenuIcon)(() => ({
-  cursor: 'pointer',
+  alignItems: 'center',
+  flexShrink: 0,
+  gap: theme.spacing(1),
+  // keeps the actions on the right also on pages without the search box
+  marginLeft: 'auto',
 }));
