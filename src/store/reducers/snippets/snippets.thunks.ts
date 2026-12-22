@@ -3,6 +3,7 @@ import { HTTPService, getErrorMessage } from 'src/store/services/http.service';
 
 import { API_URL } from 'src/store/config/constants';
 import { ICodeSnippet } from 'src/types/models';
+import axios from 'axios';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { showNotification } from '../common/common.slice';
 
@@ -24,7 +25,8 @@ export const toRequestBody = (snippet: ICodeSnippet) => ({
 
 const notifyError = (error: unknown, dispatch: AppDispatch): string => {
   const message = getErrorMessage(error);
-  dispatch(showNotification({ type: 'error', message }));
+  // a request of an ended session does not concern the person using the application now
+  if (!axios.isCancel(error)) dispatch(showNotification({ type: 'error', message }));
   return message;
 };
 
