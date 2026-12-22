@@ -17,7 +17,7 @@ const HomePageHeader = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const theme = useTheme();
-  const isMobileScreen = useMediaQuery(theme.breakpoints.down('sm'));
+  const isCompact = useMediaQuery(theme.breakpoints.down('md'));
   const inputValue = useAppSelector((state) => state.snippetsFilters.keyword);
   const user = useAppSelector((state) => state.auth.user);
   const dispatch = useAppDispatch();
@@ -33,20 +33,20 @@ const HomePageHeader = () => {
   return (
     <HeaderContainer>
       <StyledLogo to="/" aria-label="Snippets Manager">
-        {isMobileScreen ? 'SM' : 'Snippets Manager'}
+        {isCompact ? 'SM' : 'Snippets Manager'}
       </StyledLogo>
       {isSearchVisible && (
         <SearchContainer>
           <SearchBox
             id="home-page-searchbox"
-            placeholder={isMobileScreen ? 'Search…' : 'Search snippets…'}
+            placeholder={isCompact ? 'Search…' : 'Search snippets…'}
             onChange={handleChangeSearchboxValue}
             value={inputValue}
           />
         </SearchContainer>
       )}
       <ActionContainer>
-        {isMobileScreen ? (
+        {isCompact ? (
           <MuiIconButton label={NEW_SNIPPET_LABEL} icon={<AddIcon />} onClick={handleClickNewSnippet} />
         ) : (
           <MuiButton

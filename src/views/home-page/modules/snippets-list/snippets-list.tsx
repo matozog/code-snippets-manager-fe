@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from 'src/store/config/store';
 
 import CodeIcon from '@mui/icons-material/Code';
 import EmptyState from 'src/components/empty-state/empty-state';
-import { FC } from 'react';
+import { FC, useRef } from 'react';
 import { ICodeSnippet } from 'src/types/models';
 import SearchOffIcon from '@mui/icons-material/SearchOff';
 import SnippetCard from 'src/components/snippet-card/snippet-card';
@@ -21,12 +21,15 @@ const SnippetsList: FC<ISnippetListProps> = ({ onClickSnippet, onClickRemoveSnip
   const snippetsList = useAppSelector(selectVisibleSnippets);
   const isLoaded = useAppSelector((state) => state.snippetsData.isLoaded);
   const hasSnippets = useAppSelector((state) => state.snippetsData.snippets.length > 0);
+  const listRef = useRef<HTMLDivElement>(null);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const handleClickClear = () => {
     dispatch(clearFilters());
     dispatch(changeFilters({ keyword: '' }));
+    // the clicked button disappears, without this keyboard users would start again from the top of the page
+    listRef.current?.focus();
   };
 
   const emptyStateRenderer = () => {
@@ -54,7 +57,7 @@ const SnippetsList: FC<ISnippetListProps> = ({ onClickSnippet, onClickRemoveSnip
   };
 
   return (
-    <SnippetsListContainer>
+    <SnippetsListContainer ref={listRef} tabIndex={-1} role="region" aria-label="Snippets">
       {isLoaded && !snippetsList.length && emptyStateRenderer()}
       {snippetsList.map((codeSnippet) => (
         <SnippetCard

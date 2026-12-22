@@ -72,6 +72,7 @@ test('clears the search and the filters when nothing matches them', async () => 
 
   expect(await screen.findByText('Debounce')).toBeInTheDocument();
   expect(screen.queryByText('No results')).not.toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Snippets' })).toHaveFocus();
   expect(store.getState().snippetsFilters).toMatchObject({ keyword: '', favourite: false });
 });
 
