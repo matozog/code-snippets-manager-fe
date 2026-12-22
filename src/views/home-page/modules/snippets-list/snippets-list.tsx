@@ -1,9 +1,15 @@
+import { changeFilters, clearFilters } from 'src/store/reducers/filters/filters.slice';
+import { useAppDispatch, useAppSelector } from 'src/store/config/store';
+
+import CodeIcon from '@mui/icons-material/Code';
+import EmptyState from 'src/components/empty-state/empty-state';
 import { FC } from 'react';
 import { ICodeSnippet } from 'src/types/models';
+import SearchOffIcon from '@mui/icons-material/SearchOff';
 import SnippetCard from 'src/components/snippet-card/snippet-card';
 import { SnippetsListContainer } from './snippet-list.jss';
 import { selectVisibleSnippets } from 'src/store/reducers/snippets/selectors';
-import { useAppSelector } from 'src/store/config/store';
+import { useNavigate } from 'react-router';
 
 interface ISnippetListProps {
   onClickSnippet?: (codeSnippet: ICodeSnippet | null) => void;
@@ -13,9 +19,43 @@ interface ISnippetListProps {
 
 const SnippetsList: FC<ISnippetListProps> = ({ onClickSnippet, onClickRemoveSnippet, onClickCopySnippet }) => {
   const snippetsList = useAppSelector(selectVisibleSnippets);
+  const isLoaded = useAppSelector((state) => state.snippetsData.isLoaded);
+  const hasSnippets = useAppSelector((state) => state.snippetsData.snippets.length > 0);
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+
+  const handleClickClear = () => {
+    dispatch(clearFilters());
+    dispatch(changeFilters({ keyword: '' }));
+  };
+
+  const emptyStateRenderer = () => {
+    if (hasSnippets) {
+      return (
+        <EmptyState
+          icon={<SearchOffIcon />}
+          title="No results"
+          description="No snippet matches your search and filters."
+          actionText="Clear search and filters"
+          onClickAction={handleClickClear}
+        />
+      );
+    }
+
+    return (
+      <EmptyState
+        icon={<CodeIcon />}
+        title="No snippets yet"
+        description="Save your first piece of code to find it here later."
+        actionText="Add your first snippet"
+        onClickAction={() => navigate('/new-snippet')}
+      />
+    );
+  };
 
   return (
     <SnippetsListContainer>
+      {isLoaded && !snippetsList.length && emptyStateRenderer()}
       {snippetsList.map((codeSnippet) => (
         <SnippetCard
           key={codeSnippet.idSnippet}

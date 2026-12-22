@@ -20,7 +20,7 @@ const badRequest = (data: unknown) =>
 
 const storeWithSnippets = (snippets: ICodeSnippet[]) =>
   createAppStore({
-    snippetsData: { isLoading: false, snippets, snippet: defaultCodeSnippet, error: null },
+    snippetsData: { isLoading: false, isLoaded: true, snippets, snippet: defaultCodeSnippet, error: null },
   });
 
 afterEach(() => {

@@ -1,8 +1,5 @@
 import { Box, Typography } from '@mui/material';
 
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import EditIcon from '@mui/icons-material/Edit';
-import { Delete } from '@mui/icons-material';
 import { styled } from '@mui/material/styles';
 
 export const SnippetCardContainer = styled(Box)(({ theme }) => ({
@@ -53,30 +50,11 @@ export const SnippetTitleContainer = styled(Box)(() => ({
   justifyContent: 'space-between',
 }));
 
-export const EditIconButton = styled(EditIcon)(() => ({
-  height: '100%',
-  '&:hover': {
-    cursor: 'pointer',
-  },
-}));
-
 export const SnippetActionContainer = styled(Box)(({ theme }) => ({
   display: 'flex',
-  gap: theme.spacing(1),
-}));
-
-export const CopySnippetButton = styled(ContentCopyIcon)(() => ({
-  height: '100%',
-  '&:hover': {
-    cursor: 'pointer',
-  },
-}));
-
-export const RemoveSnippetButton = styled(Delete)(() => ({
-  height: '100%',
-  '&:hover': {
-    cursor: 'pointer',
-  },
+  flexShrink: 0,
+  // aligns the icons with the edge of the content despite the padding of the buttons
+  marginRight: theme.spacing(-0.5),
 }));
 
 export const SnippetTitle = styled(Typography)(({ theme }) => ({
@@ -129,17 +107,7 @@ export const SnippetProperties = styled(Box)(() => ({ display: 'flex', height: '
 export const SnippetDetails = styled(Box)(({ theme }) => ({
   display: 'flex',
   margin: `${theme.spacing(1)} 0`,
-  gap: theme.spacing(2),
+  gap: theme.spacing(1),
   flexWrap: 'wrap',
   overflowY: 'auto',
 }));
-
-export const SnippetDetail = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  gap: theme.spacing(0.5),
-}));
-
-export const SnippetDetailLabel = styled(Box)(() => ({ fontSize: '18px', fontWeight: 500 }));
-
-export const SnippetDetailValue = styled(Box)(() => ({}));

@@ -1,17 +1,11 @@
 import { Box, useMediaQuery, useTheme } from '@mui/material';
 import { CSSProperties, FC, useRef } from 'react';
 import {
-  CopySnippetButton,
-  EditIconButton,
-  RemoveSnippetButton,
   SnippetActionContainer,
   SnippetCardContainer,
   SnippetCode,
   SnippetContentOverflow,
   SnippetDescription,
-  SnippetDetail,
-  SnippetDetailLabel,
-  SnippetDetailValue,
   SnippetDetails,
   SnippetImageContainer,
   SnippetInfoContainer,
@@ -22,10 +16,14 @@ import {
   TagsContainer,
 } from './snippet-card.content.jss';
 
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CustomCodeEditor from 'src/components/code-editor/code-editor';
 import CustomDivider from 'src/components/custom-divider/custom-divider';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
 import { ICodeSnippet } from 'src/types/models';
 import MuiChip from 'src/components/chip/chip';
+import MuiIconButton from 'src/components/buttons/icon-button/icon-button';
 import OptionsButton from 'src/components/buttons/options-button/options-button';
 import ReadMoreButton from 'src/components/buttons/read-more/read-more';
 import { useIsOverflow } from 'src/hooks/useOverflow';
@@ -99,22 +97,31 @@ const SnippetCardContent: FC<ISnippetCardContentProps> = ({
                 />
               ) : (
                 <SnippetActionContainer>
-                  <CopySnippetButton onClick={() => onClickCopySnippet?.(content || '')} />
-                  <EditIconButton onClick={() => navigate(`edit-snippet/${idSnippet}`)} />
-                  <RemoveSnippetButton onClick={() => onClickRemoveSnippet?.(idSnippet)} />
+                  <MuiIconButton
+                    label="Copy"
+                    size="small"
+                    icon={<ContentCopyIcon />}
+                    onClick={() => onClickCopySnippet?.(content || '')}
+                  />
+                  <MuiIconButton
+                    label="Edit"
+                    size="small"
+                    icon={<EditIcon />}
+                    onClick={() => navigate(`edit-snippet/${idSnippet}`)}
+                  />
+                  <MuiIconButton
+                    label="Delete"
+                    size="small"
+                    icon={<DeleteIcon />}
+                    onClick={() => onClickRemoveSnippet?.(idSnippet)}
+                  />
                 </SnippetActionContainer>
               )}
             </SnippetTitleContainer>
             <CustomDivider />
             <SnippetDetails>
-              <SnippetDetail>
-                <SnippetDetailLabel>Language:</SnippetDetailLabel>
-                <SnippetDetailValue>{programmingLanguage}</SnippetDetailValue>
-              </SnippetDetail>
-              <SnippetDetail>
-                <SnippetDetailLabel>Type:</SnippetDetailLabel>
-                <SnippetDetailValue>{type}</SnippetDetailValue>
-              </SnippetDetail>
+              {programmingLanguage && <MuiChip name={programmingLanguage} variant="outlined" size="small" />}
+              {type && <MuiChip name={type} variant="outlined" size="small" />}
             </SnippetDetails>
           </SnippetDescription>
         </SnippetProperties>

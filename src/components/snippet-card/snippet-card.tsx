@@ -19,7 +19,7 @@ const SnippetCard: FC<ISnippetCardProps> = ({
 }) => {
   return (
     <SnippetCardWrapper>
-      <MuiPaper elevation={8} style={{ height: 'inherit' }}>
+      <MuiPaper variant="outlined" style={{ height: 'inherit' }}>
         <SnippetCardContent
           codeSnippet={codeSnippet}
           onClickReadMoreButton={onClickReadMoreButton}
