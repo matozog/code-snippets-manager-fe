@@ -15,16 +15,12 @@ export const StyledSearchBox = styled(TextField)(({ theme }) => ({
     },
   },
   '& .MuiOutlinedInput-notchedOutline': {
-    borderColor: theme.palette.text.secondary,
-    borderWidth: '0.5px',
+    borderColor: theme.palette.divider,
   },
   '& .MuiInputBase-input': {
     padding: `${theme.spacing(1)} ${theme.spacing(1.5)}`,
     [theme.breakpoints.down('md')]: {
       padding: `${theme.spacing(0.5)} ${theme.spacing(1)}`,
-    },
-    '&:hover': {
-      cursor: 'pointer',
     },
   },
 }));

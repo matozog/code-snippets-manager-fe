@@ -15,10 +15,17 @@ interface ISnippetListProps {
   onClickSnippet?: (codeSnippet: ICodeSnippet | null) => void;
   onClickCopySnippet?: (content: string) => void;
   onClickRemoveSnippet?: (snippetId?: number) => void;
+  onClickTag?: (tagName: string) => void;
 }
 
-const SnippetsList: FC<ISnippetListProps> = ({ onClickSnippet, onClickRemoveSnippet, onClickCopySnippet }) => {
+const SnippetsList: FC<ISnippetListProps> = ({
+  onClickSnippet,
+  onClickRemoveSnippet,
+  onClickCopySnippet,
+  onClickTag,
+}) => {
   const snippetsList = useAppSelector(selectVisibleSnippets);
+  const selectedTags = useAppSelector((state) => state.snippetsFilters.tags);
   const isLoaded = useAppSelector((state) => state.snippetsData.isLoaded);
   const hasSnippets = useAppSelector((state) => state.snippetsData.snippets.length > 0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -66,6 +73,8 @@ const SnippetsList: FC<ISnippetListProps> = ({ onClickSnippet, onClickRemoveSnip
           onClickReadMoreButton={onClickSnippet}
           onClickCopySnippet={onClickCopySnippet}
           onClickRemoveSnippet={onClickRemoveSnippet}
+          selectedTags={selectedTags}
+          onClickTag={onClickTag}
         />
       ))}
     </SnippetsListContainer>

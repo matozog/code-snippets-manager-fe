@@ -112,11 +112,11 @@ test('offers the account menu and the new snippet action on a mobile screen', as
 test('shows the search box only on the home page', async () => {
   vi.spyOn(requestAxios, 'get').mockResolvedValue({ data: [], status: 200 } as AxiosResponse);
   renderApp(fakeIdToken());
-  expect(screen.getByPlaceholderText('Search snippets…')).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('Search by name, #tag, code…')).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole('button', { name: 'New snippet' }));
-  expect(screen.queryByPlaceholderText('Search snippets…')).not.toBeInTheDocument();
+  expect(screen.queryByPlaceholderText('Search by name, #tag, code…')).not.toBeInTheDocument();
 
   await userEvent.click(screen.getByRole('link', { name: 'Snippets Manager' }));
-  expect(screen.getByPlaceholderText('Search snippets…')).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('Search by name, #tag, code…')).toBeInTheDocument();
 });

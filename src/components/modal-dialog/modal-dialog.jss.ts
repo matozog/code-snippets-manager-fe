@@ -2,6 +2,7 @@ import { Box } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 export const ModalContainer = styled(Box)(({ theme }) => ({
+  boxSizing: 'border-box',
   position: 'absolute',
   top: '50%',
   left: '50%',
@@ -9,7 +10,9 @@ export const ModalContainer = styled(Box)(({ theme }) => ({
   transform: 'translate(-50%, -50%)',
   overflow: 'hidden',
   backgroundColor: theme.palette.background.paper,
-  p: 4,
+  border: `1px solid ${theme.palette.divider}`,
+  borderRadius: theme.spacing(1.5),
+  outline: 'none',
   [theme.breakpoints.down('sm')]: {
     width: '100%',
   },

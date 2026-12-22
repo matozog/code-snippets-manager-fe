@@ -39,7 +39,7 @@ const HomePageHeader = () => {
         <SearchContainer>
           <SearchBox
             id="home-page-searchbox"
-            placeholder={isCompact ? 'Search…' : 'Search snippets…'}
+            placeholder={isCompact ? 'Search…' : 'Search by name, #tag, code…'}
             onChange={handleChangeSearchboxValue}
             value={inputValue}
           />

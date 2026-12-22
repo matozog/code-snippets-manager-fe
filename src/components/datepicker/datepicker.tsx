@@ -17,6 +17,7 @@ const Datepicker: FC<IDatepicker> = ({ label, value, onChange, maxDate, minDate 
       format="DD/MM/YYYY"
       onChange={(newValue) => onChange(newValue as Dayjs | null)}
       value={value}
+      slotProps={{ textField: { size: 'small' } }}
       maxDate={maxDate ?? undefined}
       minDate={minDate ?? undefined}
     />

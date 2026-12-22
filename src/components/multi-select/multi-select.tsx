@@ -15,7 +15,7 @@ const MultiSelect: FC<IMultiSelectProps> = ({ onChange, selectedOptions, options
   const labelId = useId();
 
   return (
-    <MultiSelectFormContainer>
+    <MultiSelectFormContainer size="small">
       <StyledInputLabel style={{ minWidth: 'max-content' }} id={labelId}>
         {label}
       </StyledInputLabel>

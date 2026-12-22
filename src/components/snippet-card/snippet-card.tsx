@@ -9,6 +9,8 @@ interface ISnippetCardProps {
   onClickReadMoreButton?: (codeSnippet: ICodeSnippet | null) => void;
   onClickCopySnippet?: (content: string) => void;
   onClickRemoveSnippet?: (snippetId?: number) => void;
+  selectedTags?: string[];
+  onClickTag?: (tagName: string) => void;
 }
 
 const SnippetCard: FC<ISnippetCardProps> = ({
@@ -16,16 +18,20 @@ const SnippetCard: FC<ISnippetCardProps> = ({
   onClickReadMoreButton,
   onClickCopySnippet,
   onClickRemoveSnippet,
+  selectedTags,
+  onClickTag,
 }) => {
   return (
     <SnippetCardWrapper>
-      <MuiPaper variant="outlined" style={{ height: 'inherit' }}>
+      <MuiPaper style={{ height: 'inherit' }}>
         <SnippetCardContent
           codeSnippet={codeSnippet}
           onClickReadMoreButton={onClickReadMoreButton}
           withReadmore
           onClickCopySnippet={onClickCopySnippet}
           onClickRemoveSnippet={onClickRemoveSnippet}
+          selectedTags={selectedTags}
+          onClickTag={onClickTag}
         />
       </MuiPaper>
     </SnippetCardWrapper>

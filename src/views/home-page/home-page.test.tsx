@@ -43,6 +43,7 @@ const mockSnippets = (snippets: ICodeSnippet[]) =>
   vi.spyOn(requestAxios, 'get').mockResolvedValue({ data: snippets, status: 200 } as AxiosResponse);
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -95,4 +96,100 @@ test('copies and removes a snippet with the keyboard', async () => {
   await user.click(within(await screen.findByRole('presentation')).getByRole('button', { name: 'Ok' }));
   expect(remove).toHaveBeenCalledTimes(1);
   expect(await screen.findByText('No snippets yet')).toBeInTheDocument();
+});
+
+const mockSmallScreen = () =>
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: true,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+
+const withTags = (idSnippet: number, name: string, tags: string[]): ICodeSnippet => ({
+  ...debounce,
+  idSnippet,
+  name,
+  tags: tags.map((tag) => ({ name: tag })),
+});
+
+test('clicking a tag filters the list, clicking it again shows everything', async () => {
+  mockSnippets([withTags(1, 'Debounce', ['js']), withTags(2, 'Cleanup', ['git'])]);
+  renderHomePage();
+
+  await userEvent.click(await screen.findByRole('button', { name: '#js' }));
+  expect(screen.getByRole('button', { name: '#js' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.queryByText('Cleanup')).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: '#js' }));
+  expect(screen.getByText('Cleanup')).toBeInTheDocument();
+});
+
+test('tags that do not fit on the card are available in the preview, which closes after choosing one', async () => {
+  mockSnippets([withTags(1, 'Debounce', ['a', 'b', 'c', 'd', 'e', 'f'])]);
+  const store = renderHomePage();
+
+  const moreButton = await screen.findByRole('button', { name: 'Show all tags, 2 more' });
+  expect(screen.queryByRole('button', { name: '#f' })).not.toBeInTheDocument();
+
+  await userEvent.click(moreButton);
+  await userEvent.click(screen.getByRole('button', { name: '#f' }));
+
+  expect(store.getState().snippetsFilters.tags).toEqual(['f']);
+  await vi.waitFor(() => expect(screen.queryByRole('button', { name: '#f' })).not.toBeInTheDocument());
+});
+
+test('on small screens the filters open with the keyboard and show how many are active', async () => {
+  mockSmallScreen();
+  const user = userEvent.setup();
+  mockSnippets([debounce]);
+  const store = renderHomePage();
+  await screen.findByText('Debounce');
+
+  const toggle = screen.getByRole('button', { name: 'Filters' });
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  toggle.focus();
+  await user.keyboard('{Enter}');
+  expect(screen.getByRole('combobox', { name: 'Tags' })).toBeInTheDocument();
+
+  store.dispatch(changeFilters({ favourite: true, tags: ['js'] }));
+  await user.click(screen.getByRole('button', { name: 'Hide filters' }));
+  expect(screen.getByRole('button', { name: 'Filters (2)' })).toHaveFocus();
+  expect(screen.queryByRole('combobox', { name: 'Tags' })).not.toBeInTheDocument();
+});
+
+test('small screens show two tags and mark a selected tag that is hidden', async () => {
+  mockSmallScreen();
+  mockSnippets([withTags(1, 'Debounce', ['a', 'b', 'c'])]);
+  const store = renderHomePage();
+
+  expect(await screen.findByRole('button', { name: 'Show all tags, 1 more' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '#b' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '#c' })).not.toBeInTheDocument();
+
+  store.dispatch(changeFilters({ tags: ['c'] }));
+  expect(
+    await screen.findByRole('button', { name: 'Show all tags, 1 more, including a selected one' }),
+  ).toBeInTheDocument();
+});
+
+test('the description is visible on the card and in the preview', async () => {
+  mockSnippets([{ ...withTags(1, 'Debounce', ['a', 'b', 'c', 'd', 'e']), description: 'Delays a call.' }]);
+  renderHomePage();
+  expect(await screen.findByText('Delays a call.')).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Show all tags, 1 more' }));
+  expect(within(screen.getByRole('presentation')).getByText('Delays a call.')).toBeInTheDocument();
+});
+
+test('choosing a tag in the filters panel filters the list', async () => {
+  mockSnippets([withTags(1, 'Debounce', ['js']), withTags(2, 'Cleanup', ['git'])]);
+  renderHomePage();
+  await screen.findByText('Cleanup');
+
+  await userEvent.click(screen.getByRole('combobox', { name: 'Tags' }));
+  await userEvent.click(screen.getByRole('option', { name: 'js' }));
+
+  expect(screen.getByText('Debounce')).toBeInTheDocument();
+  expect(screen.queryByText('Cleanup')).not.toBeInTheDocument();
 });

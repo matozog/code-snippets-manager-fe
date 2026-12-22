@@ -1,11 +1,12 @@
 import { ICodeSnippet, defaultCodeSnippet } from 'src/types/models';
-import { ISnippetFilterCriteria, filterSnippets, getFilterOptions, sortRecords } from './utils';
+import { ISnippetFilterCriteria, countActiveFilters, filterSnippets, getFilterOptions, sortRecords } from './utils';
 
 const noFilters: ISnippetFilterCriteria = {
   keyword: '',
   programmingLanguage: [],
   type: [],
   creationPlace: [],
+  tags: [],
   addedAfter: null,
   addedBefore: null,
   favourite: false,
@@ -59,6 +60,65 @@ describe('filterSnippets by attributes', () => {
   });
 });
 
+describe('filterSnippets by keyword', () => {
+  const snippets = [
+    snippet({
+      name: 'useLocalStorage',
+      programmingLanguage: 'typescript',
+      type: 'Hook',
+      addedFrom: 'Home',
+      description: 'Keeps state in the browser.',
+      content: 'JSON.parse(stored)',
+      tags: [{ name: 'React' }, { name: 'frontend' }],
+    }),
+    snippet({ name: 'React to signals', programmingLanguage: 'bash', type: 'Script', content: 'trap cleanup EXIT' }),
+  ];
+  const search = (keyword: string) => filterSnippets(snippets, { ...noFilters, keyword }).map((s) => s.name);
+
+  test.each(['localstorage', 'TYPESCRIPT', 'hook', 'home', 'browser', 'json.parse', 'frontend'])(
+    'finds "%s" in any attribute',
+    (keyword) => {
+      expect(search(keyword)).toEqual(['useLocalStorage']);
+    },
+  );
+
+  test('requires every word, each may match a different attribute', () => {
+    expect(search('react hook')).toEqual(['useLocalStorage']);
+    expect(search('hook bash')).toEqual([]);
+  });
+
+  test('a word with # matches only tags', () => {
+    expect(search('react')).toHaveLength(2);
+    expect(search('#rea')).toEqual(['useLocalStorage']);
+    expect(search('#hook')).toEqual([]);
+  });
+
+  test('# without a name does not filter yet', () => {
+    expect(search('#')).toHaveLength(2);
+  });
+
+  test('accepts attributes the API returned as null', () => {
+    const incomplete = { ...snippet({ name: 'Empty' }), description: null, content: null } as unknown as ICodeSnippet;
+    expect(filterSnippets([incomplete], { ...noFilters, keyword: 'null' })).toEqual([]);
+  });
+});
+
+test('every selected tag is required', () => {
+  const snippets = [
+    snippet({ name: 'a', tags: [{ name: 'react' }, { name: 'css' }] }),
+    snippet({ name: 'b', tags: [{ name: 'react' }] }),
+  ];
+  const names = (tags: string[]) => filterSnippets(snippets, { ...noFilters, tags }).map((s) => s.name);
+
+  expect(names(['react'])).toEqual(['a', 'b']);
+  expect(names(['react', 'css'])).toEqual(['a']);
+});
+
+test('countActiveFilters counts used filters without the keyword', () => {
+  expect(countActiveFilters({ ...noFilters, keyword: 'a' })).toBe(0);
+  expect(countActiveFilters({ ...noFilters, tags: ['a', 'b'], favourite: true })).toBe(2);
+});
+
 describe('sortRecords', () => {
   const snippets = [
     snippet({ idSnippet: 1, name: 'b', programmingLanguage: null, favorite: false }),
@@ -90,9 +150,14 @@ describe('sortRecords', () => {
 
 test('getFilterOptions returns unique non-empty values', () => {
   const options = getFilterOptions([
-    snippet({ addedFrom: 'Work', programmingLanguage: 'js', type: '' }),
-    snippet({ addedFrom: 'Work', programmingLanguage: null, type: 'Hook' }),
+    snippet({ addedFrom: 'Work', programmingLanguage: 'js', type: '', tags: [{ name: 'react' }, { name: 'css' }] }),
+    snippet({ addedFrom: 'Work', programmingLanguage: null, type: 'Hook', tags: [{ name: 'react' }] }),
   ]);
 
-  expect(options).toEqual({ creationPlaces: ['Work'], programmingLanguages: ['js'], types: ['Hook'] });
+  expect(options).toEqual({
+    creationPlaces: ['Work'],
+    programmingLanguages: ['js'],
+    types: ['Hook'],
+    tags: ['css', 'react'],
+  });
 });
