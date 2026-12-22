@@ -95,14 +95,14 @@ export const SnippetContent = styled(Typography)(({ theme }) => ({
   textAlign: 'justify',
 }));
 
-export const SnippetContentOverflow = styled(Box)(() => ({
+export const SnippetContentOverflow = styled(Box)(({ theme }) => ({
   width: '100%',
   height: '100%',
   position: 'absolute',
   display: 'flex',
   alignItems: 'flex-end',
   justifyContent: 'center',
-  background: 'linear-gradient(transparent 20%,#FFF 75%)',
+  background: `linear-gradient(transparent 20%, ${theme.palette.background.default} 75%)`,
   zIndex: 1200,
 }));
 

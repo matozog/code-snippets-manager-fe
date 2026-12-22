@@ -1,14 +1,16 @@
-import { Avatar, Box } from '@mui/material';
+import { Avatar, Box, ButtonBase } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import NoteAddIcon from '@mui/icons-material/NoteAdd';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { styled } from '@mui/material/styles';
 
 export const HeaderContainer = styled(Box)(({ theme }) => ({
-  backgroundColor: theme.palette.primary.main,
+  boxSizing: 'border-box',
+  backgroundColor: theme.palette.background.paper,
+  borderBottom: `1px solid ${theme.palette.divider}`,
   justifyContent: 'space-between',
   display: 'flex',
-  color: '#fff',
+  color: theme.palette.text.primary,
   height: '70px',
   width: '100%',
 }));
@@ -43,16 +45,11 @@ export const NewSnippetIcon = styled(NoteAddIcon)(() => ({
   cursor: 'pointer',
 }));
 
-export const MenuActionButton = styled(Box)(({ theme }) => ({
+export const MenuActionButton = styled(ButtonBase)(({ theme }) => ({
   width: '50px',
-  alignItems: 'center',
-  display: 'flex',
-  justifyContent: 'center',
-  cursor: 'pointer',
   height: '100%',
-  '&:hover': {
-    backgroundColor: theme.palette.text.secondary,
-    color: theme.palette.text.primary,
+  '&:hover, &:focus-visible': {
+    backgroundColor: theme.palette.action.hover,
   },
 }));
 

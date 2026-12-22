@@ -86,7 +86,7 @@ const HomePage = () => {
           withFadeInAnimation
           onClick={handleClickScrollAnchorButton}
         >
-          <KeyboardArrowUpIcon style={{ color: 'white' }} />
+          <KeyboardArrowUpIcon />
         </FloatingButton>
       )}
       <ModalDialog

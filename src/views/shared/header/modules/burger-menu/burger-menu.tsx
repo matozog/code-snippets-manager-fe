@@ -10,9 +10,9 @@ interface IBurgerMenuProps {
 
 const BurgerMenu: FC<IBurgerMenuProps> = ({ isOpen, itemsList }) => {
   return (
-    <BurgerMenuContainer>
+    <BurgerMenuContainer isOpen={isOpen}>
       {itemsList.map((item) => (
-        <BurgerMenuButton key={item.label} isOpen={isOpen} onClick={item.action}>
+        <BurgerMenuButton key={item.id} isOpen={isOpen} onClick={item.action}>
           {item.icon}
           <BurgerMenuLabel>{item.label}</BurgerMenuLabel>
         </BurgerMenuButton>

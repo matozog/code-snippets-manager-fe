@@ -8,9 +8,9 @@ export const StyledSearchBox = styled(TextField)(({ theme }) => ({
     width: 'auto',
   },
   '& .MuiOutlinedInput-root': {
-    color: theme.palette.text.secondary,
+    color: theme.palette.text.primary,
     '&.Mui-focused fieldset': {
-      borderColor: theme.palette.text.secondary,
+      borderColor: theme.palette.primary.main,
       borderWidth: '1.5px',
     },
   },
